@@ -1,0 +1,14 @@
+{
+  "appId": "com.lijinbu.app",
+  "appName": "礼金簿",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f6f1e9",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#f6f1e9",
+    "contentInset": "never",
+    "scrollEnabled": true
+  }
+}

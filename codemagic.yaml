@@ -1,0 +1,58 @@
+# Codemagic 云端构建 iOS App（礼金簿）· 自己签名模式
+# 签名材料由你自己在 Codemagic 网页端上传（Code signing identities），不写入本文件：
+#   1) Apple Distribution 证书 (.p12，含私钥)
+#   2) Ad Hoc 描述文件 (.mobileprovision，Bundle ID = com.lijinbu.app)
+# 不要把 .p12 / .mobileprovision / 密码提交到 Git 仓库。
+# Xcode 不写死版本，使用构建机默认最新版（Apple 要求 Xcode 26+ 才能上传 App Store Connect）。
+workflows:
+  ios-release:
+    name: 礼金簿 iOS 自己签名 IPA（Ad Hoc）
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: 22
+      java: 21
+      ios_signing:
+        distribution_type: ad_hoc   # 若改用 TestFlight / 上架，改为 app_store 并上传 App Store 描述文件
+        bundle_identifier: com.lijinbu.app
+    scripts:
+      - name: 安装前端依赖
+        script: npm ci
+      - name: 同步 Capacitor Web 资源到 iOS 工程
+        script: npx cap sync ios
+      - name: 应用自己上传的证书与描述文件
+        script: xcode-project use-profiles
+      - name: 编译并签名 IPA
+        script: |
+          cd ios/App
+          xcode-project build-ipa \
+            --workspace App.xcworkspace \
+            --scheme App
+    artifacts:
+      - ios/App/build/ios/ipa/*.ipa
+      - ios/App/build/ios/archive/*.xcarchive.zip
+    publishing:
+      email:
+        recipients:
+          - $CM_BUILD_EMAIL
+
+  ios-verify:
+    name: 礼金簿 iOS 编译验证（无需证书）
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    environment:
+      node: 22
+      java: 21
+    scripts:
+      - name: 安装前端依赖
+        script: npm ci
+      - name: 同步 Capacitor Web 资源到 iOS 工程
+        script: npx cap sync ios
+      - name: 免签名编译验证
+        script: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App \
+            -configuration Debug -sdk iphonesimulator \
+            -derivedDataPath build/verify CODE_SIGNING_ALLOWED=NO build
+    artifacts:
+      - ios/App/build/verify/Build/Products/Debug-iphonesimulator/App.app

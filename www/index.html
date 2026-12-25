@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b83b32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="礼金簿">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>礼金簿 · 人情往来记录</title>
+<style>
+:root{
+  --bg:#f6f1e9; --surface:#fffdf9; --surface-2:#fbf7f0; --surface-3:#f3ebdf;
+  --ink:#2a2420; --ink-2:#5c5148; --muted:#93877b; --line:#e8dfd2;
+  --red:#b83b32; --red-dark:#992d25; --red-soft:#faece9;
+  --green:#3a7866; --green-soft:#e9f3ef;
+  --gold:#c29655; --gold-soft:#f7eedf;
+  --radius:16px; --radius-sm:11px; --tabh:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{background:#e9e1d6;display:flex;justify-content:center}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.serif{font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif}
+[hidden]{display:none !important}
+
+/* 手机容器 */
+.auth-wrap,.app{width:100%;max-width:480px;background:var(--bg);min-height:100dvh;position:relative}
+@media (min-width:520px){.auth-wrap,.app{box-shadow:0 0 60px rgba(60,40,20,.14)}}
+
+/* 登录 / 注册 */
+.auth-wrap{display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
+.auth-card{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:30px 24px;box-shadow:0 14px 44px rgba(70,48,26,.1)}
+.auth-head{text-align:center;margin-bottom:22px}
+.auth-seal{width:60px;height:60px;border-radius:16px;background:var(--red);color:#f6dfb2;
+  display:grid;place-items:center;font-size:34px;margin:0 auto 12px;box-shadow:0 8px 20px rgba(184,59,50,.24)}
+.auth-head h1{margin:0;font-size:25px;letter-spacing:4px}
+.auth-head p{margin:5px 0 0;font-size:12px;color:var(--muted);letter-spacing:1px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-3);padding:4px;border-radius:12px;margin-bottom:18px}
+.auth-tab{padding:10px;border-radius:9px;font-size:14px;color:var(--muted);font-weight:600}
+.auth-tab.active{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(70,48,26,.08)}
+.auth-err{display:none;background:var(--red-soft);color:var(--red-dark);padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px}
+.auth-err.show{display:block}
+.storage-tip{background:#fff7e6;color:#8a5a00;border:1px solid #f0d9a8;padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.5;margin-bottom:14px}
+.storage-tip[hidden]{display:none}
+.auth-card .btn-primary{width:100%;display:block;flex:none}
+.auth-foot{margin-top:16px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
+.auth-foot button{color:var(--red);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:13px;padding:6px}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:calc(12px + env(safe-area-inset-top)) 14px 11px;background:rgba(255,253,249,.95);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-seal{width:34px;height:34px;border-radius:9px;background:var(--red);color:#f6dfb2;
+  display:grid;place-items:center;font-size:21px;box-shadow:0 3px 10px rgba(184,59,50,.22);flex:none}
+.brand h1{margin:0;font-size:18px;letter-spacing:2px;font-weight:700;line-height:1.2}
+.brand p{margin:0;font-size:10px;color:var(--muted);letter-spacing:.5px}
+.top-actions{display:flex;align-items:center;gap:6px}
+.user-chip{font-size:11px;color:#8b6429;background:var(--gold-soft);padding:5px 8px;border-radius:8px;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-btn{padding:7px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);font-size:12px;color:var(--ink-2);font-weight:600;white-space:nowrap}
+.mini-btn:active{background:var(--surface-3)}
+
+/* 总览卡 */
+.hero{margin:14px 14px 12px;border-radius:18px;padding:17px 18px 15px;color:#fff;
+  background:linear-gradient(135deg,#b83b32 0%,#cf5a4b 100%);box-shadow:0 10px 26px rgba(184,59,50,.24)}
+.hero-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:rgba(255,255,255,.86)}
+.hero-top .hero-chip{background:rgba(255,255,255,.16);padding:3px 9px;border-radius:99px;font-size:11px}
+.hero-net{font-size:32px;font-weight:700;letter-spacing:-.6px;margin:4px 0 13px;font-variant-numeric:tabular-nums}
+.hero-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid rgba(255,255,255,.24);padding-top:12px}
+.hero-split div{display:flex;flex-direction:column;gap:1px}
+.hero-split small{font-size:11px;color:rgba(255,255,255,.8)}
+.hero-split b{font-size:18px;font-variant-numeric:tabular-nums}
+.hero-split em{font-size:10px;color:rgba(255,255,255,.72);font-style:normal}
+
+/* 内容区 */
+.content{padding:0 14px calc(var(--tabh) + 34px + env(safe-area-inset-bottom))}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* 筛选 */
+.filter-bar{margin-bottom:10px}
+.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);
+  outline:none;font-size:14px;box-shadow:0 2px 8px rgba(70,48,26,.03)}
+.search:focus{border-color:var(--gold)}
+.filter-scroll{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+.filter-scroll::-webkit-scrollbar{display:none}
+.filter-scroll select{flex:none;padding:7px 11px;border:1px solid var(--line);border-radius:99px;
+  background:var(--surface);font-size:12px;color:var(--ink-2);outline:none;max-width:190px}
+.filter-scroll select:focus{border-color:var(--gold)}
+.result-bar{font-size:12px;color:var(--muted);margin:0 2px 10px;display:flex;justify-content:space-between;gap:6px}
+.result-bar b{color:var(--red)}
+
+/* 记录卡片 */
+.list{display:flex;flex-direction:column;gap:9px}
+.record{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;box-shadow:0 2px 9px rgba(70,48,26,.03)}
+.rec-main{min-width:0;flex:1}
+.rec-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.rec-name{font-weight:700;font-size:16px}
+.tag{font-size:10px;padding:2px 7px;border-radius:6px;background:var(--surface-3);color:var(--ink-2);white-space:nowrap}
+.tag.occasion{background:var(--gold-soft);color:#8b6429}
+.tag.reply-done{background:var(--green-soft);color:var(--green)}
+.rec-event{font-size:12px;color:#9a743c;margin-top:4px}
+.rec-meta{font-size:11px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-lunar{color:#9c783f;margin-left:5px}
+.rec-right{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.rec-amount{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.rec-amount.in{color:var(--red)}
+.rec-amount.out{color:var(--green)}
+.rec-actions{display:flex;gap:6px;align-items:center}
+.rec-actions button{font-size:11px;color:var(--muted);padding:4px 6px;border-radius:6px}
+.rec-actions button:active{background:var(--surface-3);color:var(--ink)}
+.rec-actions button.del:active{color:var(--red)}
+.rec-actions button.reply-act{color:var(--red);font-weight:600;background:var(--red-soft);padding:4px 8px}
+
+/* 空状态 */
+.empty{background:var(--surface);border:1px dashed #d9ccb8;border-radius:var(--radius);padding:38px 18px;text-align:center}
+.empty-icon{font-size:34px;opacity:.55}
+.empty h3{margin:9px 0 5px;font-size:15px;font-weight:600}
+.empty p{margin:0 0 14px;font-size:12px;color:var(--muted)}
+.empty .btn-primary{display:inline-block;flex:none;padding:10px 22px}
+
+/* 宴席卡片 */
+.event-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px;box-shadow:0 2px 9px rgba(70,48,26,.03)}
+.event-head{padding:13px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.event-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.event-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.event-summary-right{display:flex;gap:10px;flex:none;text-align:right}
+.e-stat small{display:block;font-size:10px;color:var(--muted)}
+.e-stat b{font-size:13px;font-variant-numeric:tabular-nums}
+.e-stat b.in{color:var(--red)}
+.e-stat b.out{color:var(--green)}
+.event-bar{display:flex;gap:6px;padding:0 14px 12px;align-items:center;flex-wrap:wrap}
+.event-bar button{font-size:11px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2)}
+.event-bar button:active{background:var(--surface-3)}
+.event-bar button.primary-mini{background:var(--red-soft);border-color:#ebc7c2;color:var(--red);font-weight:600}
+.event-body{display:none;border-top:1px solid var(--line);background:var(--surface-2);padding:10px 12px}
+.event-card.open .event-body{display:block}
+.event-body .record{margin-bottom:8px;box-shadow:none}
+.event-body .record:last-child{margin-bottom:0}
+
+/* 按姓名查往来 */
+.lookup-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;box-shadow:0 2px 9px rgba(70,48,26,.03);margin-bottom:12px}
+.lookup-card h3{margin:0 0 10px;font-size:15px}
+.lookup-row{display:flex;gap:7px}
+.lookup-row input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);outline:none;font-size:14px}
+.lookup-row input:focus{border-color:var(--gold);background:#fff}
+.lookup-row button{padding:10px 15px;border-radius:10px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:5px 11px;border-radius:99px;background:var(--surface-3);color:var(--ink-2);font-size:12px}
+.chip:active{background:var(--gold-soft);color:#8b6429}
+.person-focus{margin-top:13px;border-top:1px solid var(--line);padding-top:13px}
+.focus-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.focus-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.focus-stat{background:var(--surface-2);border-radius:10px;padding:9px 6px;text-align:center}
+.focus-stat small{display:block;font-size:11px;color:var(--muted)}
+.focus-stat b{display:block;font-size:14px;margin-top:2px;font-variant-numeric:tabular-nums}
+
+/* 统计 */
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px 14px;margin-bottom:11px;box-shadow:0 2px 9px rgba(70,48,26,.03)}
+.chart-card h3{margin:0 0 13px;font-size:15px;letter-spacing:.5px}
+.chart-card h3 small{font-weight:400;color:var(--muted);font-size:11px;margin-left:6px}
+.bar-row{display:grid;grid-template-columns:74px 1fr 84px;align-items:center;gap:8px;margin-bottom:10px;font-size:12px}
+.bar-row:last-child{margin-bottom:0}
+.bar-label{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:8px;background:var(--surface-3);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),#d4695f);min-width:3px}
+.bar-val{text-align:right;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar-val b{color:var(--ink);font-weight:600}
+.month-chart{display:flex;align-items:flex-end;justify-content:space-around;gap:4px;height:150px;padding-top:8px;border-bottom:1px solid var(--line)}
+.month-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+.month-bars{display:flex;align-items:flex-end;gap:3px;height:116px;width:100%;justify-content:center}
+.mbar{width:11px;border-radius:3px 3px 0 0;min-height:2px}
+.mbar.in{background:var(--red)}
+.mbar.out{background:var(--green)}
+.month-label{font-size:10px;color:var(--muted);white-space:nowrap}
+.legend{display:flex;gap:16px;justify-content:center;margin-top:11px;font-size:11px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.legend .li-in{background:var(--red)}
+.legend .li-out{background:var(--green)}
+.stat-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.stat-sum{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:13px 12px}
+.stat-sum small{display:block;font-size:11px;color:var(--muted)}
+.stat-sum b{display:block;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat-sum em{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:2px}
+.range-switch{display:inline-flex;gap:4px;background:var(--surface-3);padding:3px;border-radius:9px;margin-bottom:12px}
+.range-switch button{padding:6px 14px;border:0;border-radius:7px;background:transparent;font-size:12px;color:var(--muted);font-weight:600}
+.range-switch button.active{background:var(--surface);color:var(--red);box-shadow:0 1px 4px rgba(70,48,26,.08)}
+.stat-row{padding:10px 0;border-bottom:1px dashed var(--line)}
+.stat-row:last-child{border-bottom:0;padding-bottom:0}
+.stat-row-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stat-row-top b{font-size:13px}
+.stat-row-top .num{font-size:13px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat-row-sub{font-size:11px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.stat-track{height:6px;background:var(--surface-3);border-radius:99px;margin-top:7px;overflow:hidden}
+.stat-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),#7aa88a)}
+.ev-stat-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 13px;margin-bottom:9px}
+.ev-stat-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;cursor:pointer}
+.ev-stat-title{font-size:13px;font-weight:700;line-height:1.4}
+.ev-stat-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.ev-stat-right{text-align:right;white-space:nowrap}
+.ev-stat-right b{display:block;font-size:15px;color:var(--red);font-variant-numeric:tabular-nums}
+.ev-stat-right small{font-size:11px;color:var(--muted)}
+.ev-stat-detail{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+
+/* 底部 TabBar */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:40;
+  height:calc(var(--tabh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+  background:rgba(255,253,249,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);box-shadow:0 -4px 18px rgba(70,48,26,.06)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:10px;color:var(--muted);font-weight:600}
+.tab .ti{font-size:20px;line-height:1}
+.tab.active{color:var(--red)}
+.tab-add-wrap{display:grid;place-items:center}
+.tab-add{width:54px;height:54px;border-radius:50%;background:var(--red);color:#fff;font-size:30px;font-weight:300;
+  display:grid;place-items:center;transform:translateY(-12px);box-shadow:0 6px 18px rgba(184,59,50,.38);line-height:1}
+.tab-add:active{transform:translateY(-12px) scale(.95)}
+
+/* 底部抽屉（表单） */
+.overlay{display:none;position:fixed;inset:0;background:rgba(32,24,18,.42);z-index:45}
+.overlay.show{display:block}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:100%;max-width:480px;
+  background:var(--surface);border-radius:20px 20px 0 0;z-index:50;display:flex;flex-direction:column;
+  max-height:94dvh;transition:transform .26s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(30,20,10,.16)}
+.sheet.open{transform:translate(-50%,0)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 12px;border-bottom:1px solid var(--line);flex:none}
+.sheet-head h2{margin:0;font-size:18px;letter-spacing:1px}
+.sheet-close{width:32px;height:32px;border-radius:50%;background:var(--surface-3);color:var(--ink-2);font-size:21px;display:grid;place-items:center;line-height:1}
+.sheet-body{padding:16px 18px 10px;overflow:auto;flex:1}
+.sheet-foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface);flex:none}
+
+/* 表单 */
+.form-section-title{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:1px;
+  margin:0 0 11px;padding-bottom:7px;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center}
+.form-section-title button{font-size:11px;color:var(--red);font-weight:600}
+.form-section-title .sec-num{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--gold-soft);color:#8b6429;margin-right:6px;font-size:11px}
+.form-section{margin-bottom:18px}
+.form-hint{font-size:11px;color:var(--muted);background:var(--surface-2);border-radius:8px;padding:7px 10px;margin-bottom:10px;line-height:1.45}
+.type-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.type-btn{padding:11px 8px;border-radius:var(--radius-sm);border:1.5px solid var(--line);
+  background:var(--surface-2);font-size:14px;font-weight:600;color:var(--ink-2)}
+.type-btn.active[data-type="in"]{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.type-btn.active[data-type="out"]{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.event-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-3);padding:3px;border-radius:10px;margin-bottom:12px}
+.em-btn{padding:9px;border-radius:8px;font-size:13px;color:var(--muted);font-weight:600}
+.em-btn.active{background:var(--surface);color:var(--red);box-shadow:0 1px 5px rgba(70,48,26,.08)}
+.event-summary{background:var(--gold-soft);border-radius:10px;padding:10px 12px;font-size:12px;color:#7c5927;margin-bottom:11px}
+.event-summary b{font-size:13px;color:#63451b}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--ink-2);margin-bottom:6px;font-weight:600}
+.field label .req{color:var(--red);margin-left:2px}
+.field input,.field select,.field textarea{width:100%;padding:12px 13px;border:1px solid var(--line);
+  border-radius:var(--radius-sm);background:var(--surface-2);outline:none;font-size:16px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(194,150,85,.12)}
+.field textarea{resize:vertical;min-height:62px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.amount-wrap{position:relative}
+.amount-wrap span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--gold);font-weight:700;font-size:17px}
+.amount-wrap input{padding-left:32px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn-primary{width:100%;padding:14px;border-radius:12px;background:var(--red);color:#fff;
+  font-weight:700;font-size:16px;letter-spacing:1px;box-shadow:0 4px 12px rgba(184,59,50,.22)}
+.btn-primary:active{background:var(--red-dark);transform:scale(.995)}
+.btn-secondary{padding:13px 14px;border-radius:var(--radius-sm);border:1px solid var(--line);
+  background:var(--surface-2);color:var(--ink-2);font-size:14px}
+.form-actions{display:flex;gap:8px}
+.form-actions .btn-primary{flex:1}
+.cancel-edit{display:none}
+.cancel-edit.show{display:block}
+
+/* 日期选择器（公历选择，农历自动换算） */
+.dp-solar{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2);outline:none;font-size:16px}
+.dp-solar:focus{border-color:var(--gold);background:#fff}
+.date-preview{font-size:11px;color:var(--gold);margin-top:6px;min-height:16px;letter-spacing:.3px}
+
+/* 弹窗（底部抽屉式） */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(32,24,18,.45);z-index:60;align-items:flex-end;justify-content:center}
+.modal-backdrop.show{display:flex}
+.modal{width:100%;max-width:480px;background:var(--surface);border-radius:20px 20px 0 0;
+  padding:18px 18px calc(20px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto;
+  animation:sheetUp .24s ease;box-shadow:0 -10px 40px rgba(30,20,10,.2)}
+@keyframes sheetUp{from{transform:translateY(28px);opacity:.5}to{transform:translateY(0);opacity:1}}
+.modal h3{margin:0 0 4px;font-size:18px}
+.modal .modal-sub{margin:0 0 15px;font-size:12px;color:var(--muted)}
+.modal-close{margin-top:14px;width:100%;padding:12px;border-radius:11px;background:var(--surface-3);color:var(--ink-2);font-size:14px;font-weight:600}
+.origin-box{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:14px;font-size:13px}
+.origin-box b{font-size:15px}
+.origin-box .o-meta{color:var(--muted);font-size:12px;margin-top:3px}
+.quick-amts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick-amts button{padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);font-size:12px;color:var(--ink-2)}
+.quick-amts button:active{border-color:var(--red);color:var(--red)}
+.data-actions{display:flex;flex-direction:column;gap:9px}
+.data-btn{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid var(--line);
+  border-radius:12px;background:var(--surface-2);text-align:left}
+.data-btn:active{background:#fff}
+.data-btn .d-icon{width:34px;height:34px;border-radius:9px;background:var(--gold-soft);color:#8b6429;
+  display:grid;place-items:center;font-size:17px;flex:none}
+.data-btn strong{display:block;font-size:14px}
+.data-btn small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.data-btn.danger .d-icon{background:var(--red-soft);color:var(--red)}
+.data-btn.danger strong{color:var(--red)}
+.confirm-box{margin-top:14px;padding:12px;border-radius:10px;background:var(--red-soft);color:var(--red-dark);font-size:13px}
+.confirm-box .row{display:flex;gap:8px;margin-top:10px}
+.confirm-box button{flex:1;padding:10px;border-radius:8px;font-size:13px;font-weight:600}
+.confirm-box .yes{background:var(--red);color:#fff}
+.confirm-box .no{background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+  max-width:90%;background:rgba(42,36,32,.94);color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;
+  z-index:90;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<!-- 账号登录 / 注册 -->
+<div class="auth-wrap" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-head">
+      <div class="auth-seal serif">礼</div>
+      <h1 class="serif">礼金簿</h1>
+      <p>婚丧嫁娶 · 满月宴 · 房屋搬迁 · 人情往来有据可查</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth="login">登录</button>
+      <button class="auth-tab" data-auth="register">注册账号</button>
+    </div>
+    <div class="storage-tip" id="storageTip" hidden></div>
+    <div class="auth-err" id="authErr"></div>
+    <form id="authForm" autocomplete="off">
+      <div class="field"><label for="aUser">用户名<span class="req">*</span></label>
+        <input id="aUser" placeholder="请输入用户名" maxlength="24" required></div>
+      <div class="field"><label for="aPwd">密码<span class="req">*</span></label>
+        <input id="aPwd" type="password" placeholder="至少 6 位" maxlength="64" required></div>
+      <div class="field" id="aPwd2Wrap" style="display:none"><label for="aPwd2">确认密码<span class="req">*</span></label>
+        <input id="aPwd2" type="password" placeholder="再次输入密码" maxlength="64"></div>
+      <button type="submit" class="btn-primary" id="authSubmit">登录</button>
+    </form>
+    <div class="auth-foot">
+      <button id="guestBtn">先用访客身份体验</button><br>
+      账号与礼金数据仅保存在本机浏览器，不会上传云端
+    </div>
+  </div>
+</div>
+
+<!-- 主应用 -->
+<div class="app" id="appScreen" hidden>
+  <div class="storage-tip" id="storageTipApp" style="margin:12px 14px 0" hidden></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-seal serif">礼</div>
+      <div><h1 class="serif">礼金簿</h1><p>按场记事 · 按人查账</p></div>
+    </div>
+    <div class="top-actions">
+      <span class="user-chip" id="userChip">访客</span>
+      <button class="mini-btn" id="dataBtn" aria-label="数据管理">备份</button>
+      <button class="mini-btn" id="logoutBtn" aria-label="退出登录">退出</button>
+    </div>
+  </header>
+
+  <section class="hero" aria-label="收支总览">
+    <div class="hero-top"><span>净结余</span><span class="hero-chip" id="cntEvents">0 场宴席</span></div>
+    <div class="hero-net" id="sumNet">¥0</div>
+    <div class="hero-split">
+      <div><small>收到礼金</small><b id="sumIn">¥0</b><em id="cntIn">0 笔</em></div>
+      <div><small>送出礼金</small><b id="sumOut">¥0</b><em id="cntOut">0 笔</em></div>
+    </div>
+  </section>
+
+  <main class="content">
+    <div class="tab-pane active" id="tab-detail">
+      <div class="filter-bar">
+        <input class="search" id="qSearch" type="search" placeholder="搜姓名、举办人、场次、农历日期…">
+        <div class="filter-scroll">
+          <select id="qType"><option value="all">全部类型</option><option value="in">收到礼金</option><option value="out">回礼</option></select>
+          <select id="qOccasion"><option value="all">全部事由</option></select>
+          <select id="qEvent"><option value="all">全部宴席</option></select>
+        </div>
+      </div>
+      <div class="result-bar" id="detailSummary"></div>
+      <div class="list" id="recordList"></div>
+    </div>
+
+    <div class="tab-pane" id="tab-events">
+      <div class="filter-bar">
+        <input class="search" id="eSearch" type="search" placeholder="搜举办人、场次…">
+        <div class="filter-scroll">
+          <select id="eOccasion"><option value="all">全部事由</option></select>
+          <select id="eSort"><option value="dateDesc">日期最新</option><option value="dateAsc">日期最早</option><option value="host">按举办人</option></select>
+        </div>
+      </div>
+      <div class="result-bar" id="eventSummary"></div>
+      <div id="eventList"></div>
+    </div>
+
+    <div class="tab-pane" id="tab-people">
+      <div class="lookup-card">
+        <h3 class="serif">按姓名 / 举办人查全部往来</h3>
+        <div class="lookup-row">
+          <input id="pLookup" list="allPersonList" placeholder="输入姓名或举办人，如：张三">
+          <datalist id="allPersonList"></datalist>
+          <button type="button" id="pLookupBtn">查询</button>
+        </div>
+        <div class="chips" id="nameChips"></div>
+        <div class="person-focus" id="personFocus" hidden></div>
+      </div>
+      <div class="result-bar" id="allLedgerBar"></div>
+      <div id="allLedgerList"></div>
+    </div>
+
+    <div class="tab-pane" id="tab-stats"><div id="statsContent"></div></div>
+  </main>
+</div>
+
+<!-- 底部导航 -->
+<nav class="tabbar" id="tabbar">
+  <button class="tab active" data-tab="detail"><span class="ti">🧾</span>明细</button>
+  <button class="tab" data-tab="events"><span class="ti">🏮</span>宴席</button>
+  <div class="tab-add-wrap"><button class="tab-add" id="fabBtn" aria-label="记一笔">＋</button></div>
+  <button class="tab" data-tab="people"><span class="ti">👥</span>往来</button>
+  <button class="tab" data-tab="stats"><span class="ti">📊</span>统计</button>
+</nav>
+
+<!-- 记一笔底部抽屉 -->
+<div class="overlay" id="formOverlay"></div>
+<div class="sheet" id="formPanel">
+  <div class="sheet-head">
+    <h2 class="serif" id="formTitle">记一笔</h2>
+    <button class="sheet-close" id="closeForm" aria-label="关闭">×</button>
+  </div>
+  <div class="sheet-body">
+    <form id="entryForm" autocomplete="off" novalidate>
+      <div class="type-switch">
+        <button type="button" class="type-btn active" data-type="in">收到礼金</button>
+        <button type="button" class="type-btn" data-type="out">回礼</button>
+      </div>
+
+      <div class="form-section" id="inEventSection">
+        <div class="form-section-title"><span><span class="sec-num">1</span><span id="eventSectionLabel">本次宴席（举办人 / 场次）</span></span></div>
+        <div class="form-hint" id="eventHint"></div>
+        <div class="event-mode">
+          <button type="button" class="em-btn active" data-mode="new">新建一场宴席</button>
+          <button type="button" class="em-btn" data-mode="existing">选择已有宴席</button>
+        </div>
+        <div id="eventNewArea">
+          <div class="field-row">
+            <div class="field"><label for="fOccasion">事由<span class="req">*</span></label><select id="fOccasion"></select></div>
+            <div class="field"><label for="fHost">举办人 / 单位<span class="req">*</span></label>
+              <input id="fHost" list="hostList" placeholder="如：张三、李家" maxlength="30">
+              <datalist id="hostList"></datalist></div>
+          </div>
+          <div class="field"><label for="fSubType">场次细分</label>
+            <input id="fSubType" type="text" placeholder="手动输入，如：儿子娶亲、女儿出嫁" maxlength="40"></div>
+          <div class="field"><label>宴席日期（农历自动对应）<span class="req">*</span></label><div id="datePickerMain"></div></div>
+        </div>
+        <div id="eventExistingArea" hidden>
+          <div class="field"><label for="fEventPick">选择已登记的宴席<span class="req">*</span></label><select id="fEventPick"></select></div>
+          <div class="event-summary" id="eventPickInfo"></div>
+        </div>
+      </div>
+
+      <div class="form-section" id="inRecordSection">
+        <div class="form-section-title"><span><span class="sec-num">2</span>礼金往来</span>
+          <button type="button" id="editEventBtn" hidden>编辑本场宴席</button></div>
+        <div class="field"><label for="fName">对方姓名<span class="req">*</span></label>
+          <input id="fName" list="nameList" placeholder="送礼人姓名" maxlength="30">
+          <datalist id="nameList"></datalist></div>
+        <div class="field"><label for="fAmount">金额<span class="req">*</span></label>
+          <div class="amount-wrap"><span>¥</span><input id="fAmount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0" required></div></div>
+        <div class="field"><label for="fNote">备注</label>
+          <textarea id="fNote" placeholder="如：婚礼现场、随礼方式…" maxlength="200"></textarea></div>
+      </div>
+
+      <div class="form-section" id="outSection" hidden>
+        <div class="form-section-title"><span><span class="sec-num">1</span>回礼（可多次新增）</span></div>
+        <div class="form-hint" id="outHint">对方办几场就回几次：每笔独立填写事由、日期与金额，可随时继续添加</div>
+        <div class="field"><label for="fOutName">对方姓名 / 举办人<span class="req">*</span></label>
+          <input id="fOutName" list="allPersonList" placeholder="如：李芳、张三" maxlength="30"></div>
+        <div class="field-row">
+          <div class="field"><label for="fOutOccasion">事由<span class="req">*</span></label><select id="fOutOccasion"></select></div>
+          <div class="field"><label for="fOutSubType">场次细分</label>
+            <input id="fOutSubType" type="text" placeholder="手动输入，如：儿子娶亲、乔迁新居" maxlength="40"></div>
+        </div>
+        <div class="field"><label for="fOutAmount">金额<span class="req">*</span></label>
+          <div class="amount-wrap"><span>¥</span><input id="fOutAmount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0" required></div>
+          <div class="quick-amts" id="outQuickAmts"></div></div>
+        <div class="field"><label>回礼日期（农历自动对应）<span class="req">*</span></label><div id="datePickerOut"></div></div>
+        <div class="field"><label for="fOutNote">备注</label>
+          <input id="fOutNote" placeholder="如：回礼、乔迁随礼" maxlength="200"></div>
+      </div>
+    </form>
+  </div>
+  <div class="sheet-foot">
+    <div class="form-actions">
+      <button type="submit" form="entryForm" class="btn-primary" id="submitBtn">保存记录</button>
+      <button type="button" class="btn-secondary cancel-edit" id="cancelEdit">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 编辑宴席弹窗 -->
+<div class="modal-backdrop" id="eventModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+    <h3 class="serif" id="eventModalTitle">编辑宴席信息</h3>
+    <p class="modal-sub">修改会同步更新该场宴席下的所有礼金记录</p>
+    <form id="eventForm" autocomplete="off" novalidate>
+      <div class="field-row">
+        <div class="field"><label for="evOccasion">事由<span class="req">*</span></label><select id="evOccasion"></select></div>
+        <div class="field"><label for="evHost">举办人 / 单位<span class="req">*</span></label><input id="evHost" list="hostList" required maxlength="30"></div>
+      </div>
+      <div class="field"><label for="evSubType">场次细分</label>
+        <input id="evSubType" type="text" placeholder="手动输入，如：儿子娶亲、女儿出嫁" maxlength="40"></div>
+      <div class="field"><label>宴席日期（农历自动对应）<span class="req">*</span></label><div id="datePickerEvent"></div></div>
+      <div class="form-actions"><button type="submit" class="btn-primary">保存宴席</button></div>
+    </form>
+    <button class="modal-close" id="closeEventModal">关闭</button>
+  </div>
+</div>
+
+<!-- 数据管理弹窗 -->
+<div class="modal-backdrop" id="dataModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dataTitle">
+    <h3 class="serif" id="dataTitle">数据备份与管理</h3>
+    <p class="modal-sub">当前账号数据仅保存在本机浏览器，建议定期导出备份</p>
+    <div class="data-actions">
+      <button class="data-btn" id="exportJson"><span class="d-icon">⬇</span><span><strong>导出 JSON 备份</strong><small>含宴席与全部礼金，可用于换机恢复</small></span></button>
+      <button class="data-btn" id="exportCsv"><span class="d-icon">📄</span><span><strong>导出 CSV 表格</strong><small>含举办人、场次、公历与农历日期</small></span></button>
+      <button class="data-btn" id="importJson"><span class="d-icon">⬆</span><span><strong>导入 JSON 备份</strong><small>自动合并，不会覆盖已有记录</small></span></button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <button class="data-btn" id="loadDemo"><span class="d-icon">✨</span><span><strong>载入示例数据</strong><small>多场宴席示例，体验功能用</small></span></button>
+      <button class="data-btn danger" id="clearAll"><span class="d-icon">🗑</span><span><strong>清空全部数据</strong><small>不可恢复，请先导出备份</small></span></button>
+    </div>
+    <div id="confirmZone"></div>
+    <button class="modal-close" id="closeDataModal">关闭</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+/* ==================== 农历算法（1900-2100） ==================== */
+const LUNAR_INFO=[
+0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+0x0d520
+];
+const LUNAR_BASE=Date.UTC(1900,0,31);
+const GAN=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const ZODIAC=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+const MONTH_CN=['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+const NUM_CN=['','一','二','三','四','五','六','七','八','九','十'];
+const leapMonth=y=>LUNAR_INFO[y-1900]&0xf;
+const leapDays=y=>leapMonth(y)?((LUNAR_INFO[y-1900]&0x10000)?30:29):0;
+const monthDays=(y,m)=>(LUNAR_INFO[y-1900]&(0x10000>>m))?30:29;
+function lunarYearDays(y){let s=348;for(let i=0x8000;i>0x8;i>>=1)s+=(LUNAR_INFO[y-1900]&i)?1:0;return s+leapDays(y);}
+function dayName(d){return d<=10?'初'+NUM_CN[d]:(d<20?'十'+NUM_CN[d-10]:(d===20?'二十':(d<30?'廿'+NUM_CN[d-20]:'三十')));}
+function ganzhi(y){const i=((y-4)%60+60)%60;return GAN[i%10]+ZHI[i%12];}
+function solarToLunar(y,m,d){
+  if(y<1900||y>2100)return null;
+  let offset=Math.round((Date.UTC(y,m-1,d)-LUNAR_BASE)/86400000);
+  if(offset<0)return null;
+  let ly=1900,temp=0;
+  for(;ly<=2100;ly++){temp=lunarYearDays(ly);if(offset<temp)break;offset-=temp;}
+  if(ly>2100)return null;
+  const leap=leapMonth(ly);let lm=1,isLeap=false,days=0;
+  for(;lm<=12;lm++){
+    if(leap>0&&lm===leap+1){
+      days=leapDays(ly);
+      if(offset<days){lm=leap;isLeap=true;break;}
+      offset-=days;
+    }
+    days=monthDays(ly,lm);
+    if(offset<days)break;
+    offset-=days;
+  }
+  const ld=offset+1;
+  return {year:ly,month:lm,day:ld,isLeap,text:ganzhi(ly)+'年'+(isLeap?'闰':'')+MONTH_CN[lm-1]+'月'+dayName(ld),zodiac:ZODIAC[(ly-4)%12]};
+}
+function lunarToSolar(ly,lm,ld,isLeap){
+  if(ly<1900||ly>2100)return null;
+  let offset=0;
+  for(let y=1900;y<ly;y++)offset+=lunarYearDays(y);
+  const leap=leapMonth(ly);
+  for(let m=1;m<lm;m++){offset+=monthDays(ly,m);if(m===leap)offset+=leapDays(ly);}
+  if(isLeap)offset+=monthDays(ly,lm);
+  offset+=ld-1;
+  const dt=new Date(LUNAR_BASE+offset*86400000);
+  return dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0');
+}
+/* END LUNAR */
+
+/* ==================== 常量与工具 ==================== */
+const USERS_KEY='lijin_users_v1',SESSION_KEY='lijin_session_v1',DATA_PREFIX='lijin_data_v1_';
+const OCCASIONS=['婚嫁','丧事','满月宴','房屋搬迁'];
+const SUB_PRESETS={
+  '婚嫁':['儿子娶亲','女儿出嫁','男方婚宴','女方婚宴','二婚宴','其他'],
+  '丧事':['父亲','母亲','祖父','祖母','配偶','子女','其他亲属','其他'],
+  '满月宴':['儿子满月','女儿满月','孙子满月','孙女满月','双胞胎满月','其他'],
+  '房屋搬迁':['乔迁新居','新居落成','进宅酒','搬家宴','其他']
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>('crypto' in window && crypto.randomUUID)?crypto.randomUUID():('r'+Date.now()+Math.random().toString(36).slice(2,9));
+const money=n=>'¥'+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:0,maximumFractionDigits:2});
+const signed=n=>(n>0?'+':'')+money(n);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const lunarOf=s=>{const p=(s||'').split('-').map(Number);return p.length===3?solarToLunar(p[0],p[1],p[2]):null;};
+const lunarTextOf=s=>{const l=lunarOf(s);return l?l.text:'';};
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2400);}
+function showErr(msg){const e=$('authErr');e.textContent=msg;e.classList.add('show');}
+
+/* ==================== 多级存储适配（预览沙箱下自动降级） ==================== */
+const Store=(()=>{
+  let backend='memory';
+  const mem=Object.create(null);
+  const P='__lijin_probe__';
+  const can=s=>{try{s.setItem(P,'1');const ok=s.getItem(P)==='1';s.removeItem(P);return ok;}catch(e){return false;}};
+  if(can(localStorage))backend='local';
+  else if(can(sessionStorage))backend='session';
+  else{
+    try{const o=JSON.parse(window.name||'{}');o[P]='1';window.name=JSON.stringify(o);
+      if(JSON.parse(window.name||'{}')[P]==='1')backend='name';}catch(e){}
+  }
+  const all=()=>backend==='name'?(()=>{try{return JSON.parse(window.name||'{}')||{};}catch(e){return {};}})():mem;
+  const get=k=>{
+    try{if(backend==='local')return localStorage.getItem(k);if(backend==='session')return sessionStorage.getItem(k);}catch(e){backend='memory';}
+    const o=all();return Object.prototype.hasOwnProperty.call(o,k)?String(o[k]):null;
+  };
+  const set=(k,v)=>{
+    const val=String(v);mem[k]=val;
+    try{
+      if(backend==='local'){localStorage.setItem(k,val);return true;}
+      if(backend==='session'){sessionStorage.setItem(k,val);return true;}
+      if(backend==='name'){const o=all();o[k]=val;window.name=JSON.stringify(o);return true;}
+    }catch(e){}
+    return backend!=='memory';
+  };
+  const del=k=>{
+    delete mem[k];
+    try{
+      if(backend==='local')localStorage.removeItem(k);
+      else if(backend==='session')sessionStorage.removeItem(k);
+      else if(backend==='name'){const o=all();delete o[k];window.name=JSON.stringify(o);}
+    }catch(e){}
+  };
+  return {get,set,del,mode:()=>backend};
+})();
+const STORE_TIP=Store.mode()==='local'?'':
+  (Store.mode()==='name'
+    ? '当前预览环境限制了浏览器本地存储，已启用临时保存：本次操作可用，刷新或关闭后可能丢失，请及时导出 JSON 备份。建议用浏览器直接打开本文件长期保存。'
+    : '当前预览环境无法持久化保存数据，注册与记录仅在本次打开期间有效，请及时导出 JSON 备份。建议用浏览器直接打开本文件长期保存。');
+if(STORE_TIP){
+  ['storageTip','storageTipApp'].forEach(id=>{const el=$(id);if(el){el.textContent=STORE_TIP;el.hidden=false;}});
+}
+
+/* ==================== 本机账号与存储 ==================== */
+let currentUser=null,records=[],events=[];
+function getUsers(){try{const a=JSON.parse(Store.get(USERS_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
+function saveUsers(u){return Store.set(USERS_KEY,JSON.stringify(u));}
+function dataKey(kind){return DATA_PREFIX+(currentUser?currentUser.id:'guest')+'_'+kind;}
+function loadData(){
+  try{const r=JSON.parse(Store.get(dataKey('records'))||'[]');records=Array.isArray(r)?r:[];}catch(e){records=[];}
+  try{const e=JSON.parse(Store.get(dataKey('events'))||'[]');events=Array.isArray(e)?e:[];}catch(e){events=[];}
+  migrateLegacy();
+}
+function saveData(){
+  const ok=Store.set(dataKey('records'),JSON.stringify(records))&&Store.set(dataKey('events'),JSON.stringify(events));
+  if(!ok)toast('保存失败：浏览器存储不可用，请及时导出备份');
+  return ok;
+}
+function randSalt(){
+  if(window.crypto&&crypto.getRandomValues){const a=new Uint8Array(16);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('');}
+  return Date.now().toString(36)+Math.random().toString(36).slice(2);
+}
+const SHA_K=[
+0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+const rotR=(v,a)=>(v>>>a)|(v<<(32-a));
+function utf8Bytes(str){
+  const out=[];
+  for(let i=0;i<str.length;i++){
+    let c=str.charCodeAt(i);
+    if(c<0x80)out.push(c);
+    else if(c<0x800)out.push(0xc0|(c>>6),0x80|(c&63));
+    else if(c<0xd800||c>=0xe000)out.push(0xe0|(c>>12),0x80|((c>>6)&63),0x80|(c&63));
+    else{
+      i++;c=0x10000+(((c&0x3ff)<<10)|(str.charCodeAt(i)&0x3ff));
+      out.push(0xf0|(c>>18),0x80|((c>>12)&63),0x80|((c>>6)&63),0x80|(c&63));
+    }
+  }
+  return out;
+}
+function sha256Hex(str){
+  const b=utf8Bytes(str),bitLen=b.length*8;
+  b.push(0x80);while(b.length%64!==56)b.push(0);
+  const hi=Math.floor(bitLen/4294967296),lo=bitLen>>>0;
+  b.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+  const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w=new Uint32Array(64);
+  for(let off=0;off<b.length;off+=64){
+    for(let i=0;i<16;i++)w[i]=((b[off+i*4]<<24)|(b[off+i*4+1]<<16)|(b[off+i*4+2]<<8)|b[off+i*4+3])>>>0;
+    for(let i=16;i<64;i++){
+      const x=w[i-15],y=w[i-2];
+      w[i]=(w[i-16]+(rotR(x,7)^rotR(x,18)^(x>>>3))+w[i-7]+(rotR(y,17)^rotR(y,19)^(y>>>10)))>>>0;
+    }
+    let A=H[0],B=H[1],C=H[2],D=H[3],E=H[4],F=H[5],G=H[6],Hh=H[7];
+    for(let i=0;i<64;i++){
+      const S1=(rotR(E,6)^rotR(E,11)^rotR(E,25))>>>0;
+      const ch=((E&F)^(~E&G))>>>0;
+      const t1=(Hh+S1+ch+SHA_K[i]+w[i])>>>0;
+      const S0=(rotR(A,2)^rotR(A,13)^rotR(A,22))>>>0;
+      const maj=((A&B)^(A&C)^(B&C))>>>0;
+      const t2=(S0+maj)>>>0;
+      Hh=G;G=F;F=E;E=(D+t1)>>>0;D=C;C=B;B=A;A=(t1+t2)>>>0;
+    }
+    H[0]=(H[0]+A)>>>0;H[1]=(H[1]+B)>>>0;H[2]=(H[2]+C)>>>0;H[3]=(H[3]+D)>>>0;
+    H[4]=(H[4]+E)>>>0;H[5]=(H[5]+F)>>>0;H[6]=(H[6]+G)>>>0;H[7]=(H[7]+Hh)>>>0;
+  }
+  return H.map(x=>x.toString(16).padStart(8,'0')).join('');
+}
+function hashPwd(pwd,salt){let h=salt+':'+pwd;for(let i=0;i<200;i++)h=sha256Hex(h+':'+salt);return 'sha256$'+h;}
+async function verifyPwd(pwd,u){
+  if(u.hash.startsWith('sha256$'))return hashPwd(pwd,u.salt)===u.hash;
+  if(u.hash.startsWith('fnv$')){
+    let h=2166136261,s=u.salt+':'+pwd;
+    for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+    return 'fnv$'+(h>>>0).toString(16)===u.hash;
+  }
+  if(u.hash.startsWith('pbkdf2$')&&window.crypto&&crypto.subtle){
+    const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pwd),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(u.salt),iterations:100000,hash:'SHA-256'},key,256);
+    return 'pbkdf2$'+[...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('')===u.hash;
+  }
+  return false;
+}
+let authMode='login';
+function setAuthMode(m){
+  authMode=m;
+  document.querySelectorAll('.auth-tab').forEach(b=>b.classList.toggle('active',b.dataset.auth===m));
+  $('aPwd2Wrap').style.display=m==='register'?'':'none';
+  $('aPwd2').required=m==='register';
+  $('authSubmit').textContent=m==='register'?'注册并进入':'登录';
+  $('authErr').classList.remove('show');
+}
+document.querySelectorAll('.auth-tab').forEach(b=>b.onclick=()=>setAuthMode(b.dataset.auth));
+$('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('aUser').value.trim(),pwd=$('aPwd').value;
+  if(!name)return showErr('请输入用户名');
+  if(pwd.length<6)return showErr('密码至少需要 6 位');
+  const users=getUsers();
+  if(authMode==='register'){
+    if(users.some(u=>u.username.toLowerCase()===name.toLowerCase()))return showErr('用户名已存在，请换一个或直接登录');
+    if(pwd!==$('aPwd2').value)return showErr('两次输入的密码不一致');
+    const salt=randSalt(),hash=hashPwd(pwd,salt);
+    const u={id:uid(),username:name,salt,hash,createdAt:new Date().toISOString()};
+    users.push(u);if(!saveUsers(users))return;
+    try{
+      const gRec=Store.get(DATA_PREFIX+'guest_records'),gEv=Store.get(DATA_PREFIX+'guest_events');
+      if(gRec&&JSON.parse(gRec).length&&!Store.get(dataKey('records')))Store.set(DATA_PREFIX+u.id+'_records',gRec);
+      if(gEv&&JSON.parse(gEv).length&&!Store.get(dataKey('events')))Store.set(DATA_PREFIX+u.id+'_events',gEv);
+    }catch(err){}
+    enterApp({id:u.id,username:u.username});
+    toast('注册成功，欢迎使用礼金簿');
+  }else{
+    const u=users.find(x=>x.username.toLowerCase()===name.toLowerCase());
+    if(!u)return showErr('账号不存在，请先注册');
+    if(!(await verifyPwd(pwd,u)))return showErr('密码不正确');
+    enterApp({id:u.id,username:u.username});
+    toast('欢迎回来，'+u.username);
+  }
+  $('aPwd').value='';$('aPwd2').value='';
+});
+$('guestBtn').onclick=()=>{enterApp({id:'guest',username:'访客'});toast('已进入访客模式，可随时注册保存数据');};
+function enterApp(user){
+  currentUser=user;Store.set(SESSION_KEY,JSON.stringify(user));
+  $('userChip').textContent=user.isGuest?'访客':user.username;
+  $('authScreen').hidden=true;$('appScreen').hidden=false;$('tabbar').hidden=false;
+  loadData();resetForm();renderAll();
+}
+function logout(){
+  Store.del(SESSION_KEY);currentUser=null;lastEventId=null;
+  $('appScreen').hidden=true;$('tabbar').hidden=true;$('authScreen').hidden=false;
+  closeForm();closeDataModal();closeReplyModal();closeEventModal();setAuthMode('login');
+}
+$('logoutBtn').onclick=logout;
+
+/* ==================== 公历日期选择器（农历自动对应） ==================== */
+function createDatePicker(container,defaultSolar){
+  container.innerHTML=`<div class="dp-solar-row"><input type="date" class="dp-solar" min="1900-01-31" max="2100-12-31"></div>
+    <div class="date-preview"></div>`;
+  const solarEl=container.querySelector('.dp-solar'),prev=container.querySelector('.date-preview');
+  function updatePreview(){
+    const s=solarEl.value,l=lunarOf(s);
+    prev.textContent=!s?'':(l?'对应农历：'+l.text:'农历：不支持该年份');
+  }
+  function setSolar(s){
+    if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return;
+    solarEl.value=s;updatePreview();
+  }
+  solarEl.addEventListener('change',()=>setSolar(solarEl.value));
+  setSolar(defaultSolar||todayStr());
+  return {getSolar:()=>solarEl.value,getMode:()=>'solar',setSolar};
+}
+/* END DATEPICKER */
+
+/* ==================== 数据模型 ==================== */
+function normEvent(e){
+  const date=/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')?e.date:todayStr();
+  return {id:e.id||uid(),host:String(e.host||'未填写').trim().slice(0,30)||'未填写',
+    occasion:OCCASIONS.includes(e.occasion)?e.occasion:'婚嫁',
+    subType:String(e.subType||'').trim().slice(0,40),date,dateMode:'solar'};
+}
+function normRecord(r){
+  const date=/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:todayStr();
+  return {id:r.id||uid(),type:r.type==='out'?'out':'in',name:String(r.name||'').trim().slice(0,30),
+    amount:Math.round((Number(r.amount)||0)*100)/100,
+    occasion:OCCASIONS.includes(r.occasion)?r.occasion:'婚嫁',
+    date,dateMode:'solar',
+    note:String(r.note||'').slice(0,200),replyTo:r.replyTo||null,eventId:r.eventId||null,
+    createdAt:r.createdAt||new Date().toISOString()};
+}
+/* 旧版数据兼容：无 eventId 的记录按「事由+日期」自动归场 */
+function migrateLegacy(){
+  const need=records.some(r=>!r.eventId);
+  if(!need)return;
+  const groups=new Map();
+  records.forEach(r=>{
+    if(r.eventId)return;
+    const k=(r.occasion||'婚嫁')+'|'+(r.date||todayStr());
+    if(!groups.has(k))groups.set(k,[]);
+    groups.get(k).push(r);
+  });
+  groups.forEach((list,k)=>{
+    const [occ,date]=k.split('|');
+    let ev=events.find(e=>e.occasion===occ&&e.date===date&&e.host==='未填写');
+    if(!ev){ev=normEvent({host:'未填写',occasion:occ,subType:'',date,dateMode:list[0].dateMode});events.push(ev);}
+    list.forEach(r=>r.eventId=ev.id);
+  });
+  saveData();
+}
+function evById(id){return events.find(e=>e.id===id)||null;}
+function evTitle(e){
+  if(!e)return '未分场记录';
+  return e.host+' · '+e.occasion+(e.subType?' · '+e.subType:'');
+}
+function evStats(id){
+  const list=records.filter(r=>r.eventId===id);
+  let inc=0,out=0;list.forEach(r=>r.type==='in'?inc+=r.amount:out+=r.amount);
+  return {list,inc,out,inCnt:list.filter(r=>r.type==='in').length,outCnt:list.filter(r=>r.type==='out').length};
+}
+function replyInfo(incomeId){
+  const rs=records.filter(r=>r.type==='out'&&r.replyTo===incomeId);
+  return {total:Math.round(rs.reduce((s,r)=>s+r.amount,0)*100)/100,count:rs.length};
+}
+const allNames=()=>[...new Set(records.flatMap(r=>[r.name]))].filter(Boolean).sort();
+const allHosts=()=>[...new Set(events.map(e=>e.host).filter(Boolean))].sort();
+
+/* ==================== 渲染 ==================== */
+function renderSummary(){
+  let inSum=0,outSum=0,inCnt=0,outCnt=0;
+  records.forEach(r=>{if(r.type==='in'){inSum+=r.amount;inCnt++;}else{outSum+=r.amount;outCnt++;}});
+  $('sumIn').textContent=money(inSum);$('cntIn').textContent=inCnt+' 笔';
+  $('sumOut').textContent=money(outSum);$('cntOut').textContent=outCnt+' 笔';
+  const net=Math.round((inSum-outSum)*100)/100;
+  $('sumNet').textContent=(net>0?'+':'')+money(net);
+  $('cntEvents').textContent=events.length+' 场宴席 · '+allNames().length+' 位往来人';
+  $('nameList').innerHTML=allNames().map(n=>`<option value="${esc(n)}"></option>`).join('');
+  $('hostList').innerHTML=allHosts().map(n=>`<option value="${esc(n)}"></option>`).join('');
+  $('allPersonList').innerHTML=[...new Set([...allNames(),...allHosts()])].sort().map(n=>`<option value="${esc(n)}"></option>`).join('');
+  $('nameChips').innerHTML=[...new Set([...allHosts(),...allNames()])].slice(0,12).map(n=>`<button type="button" class="chip">${esc(n)}</button>`).join('');
+  const curEv=$('qEvent').value;
+  $('qEvent').innerHTML='<option value="all">全部宴席</option>'+sortedEvents().map(e=>
+    `<option value="${esc(e.id)}">${esc(evTitle(e))}（${esc(e.date)}）</option>`).join('');
+  if([...$('qEvent').options].some(o=>o.value===curEv))$('qEvent').value=curEv;
+}
+function sortedEvents(){
+  return events.slice().sort((a,b)=>b.date.localeCompare(a.date)||a.host.localeCompare(b.host,'zh-CN'));
+}
+function recordHtml(r,opts){
+  const l=lunarTextOf(r.date),ev=evById(r.eventId),out=[];
+  if(r.type==='in'){
+    const ri=replyInfo(r.id);
+    if(ri.total>0)out.push('<span class="tag reply-done">已回礼 '+money(ri.total)+'</span>');
+  }else if(r.replyTo){
+    const orig=records.find(x=>x.id===r.replyTo);
+    out.push('<span class="tag reply-done">回礼'+(orig?'给'+esc(orig.name):'')+'</span>');
+  }
+  const showReply=r.type==='in'&&(!opts||opts.replyBtn!==false);
+  const showEvent=!opts||opts.showEvent!==false;
+  return `<div class="record" data-id="${esc(r.id)}">
+    <div class="rec-main">
+      <div class="rec-top"><span class="rec-name">${esc(r.name)}</span>
+        <span class="tag occasion">${esc(r.occasion)}</span>${out.join('')}</div>
+      ${showEvent?`<div class="rec-event" data-event="${esc(r.eventId||'')}">🏮 ${esc(evTitle(ev))}</div>`:''}
+      <div class="rec-meta">${esc(r.date)}<span class="rec-lunar">${esc(l)}</span>${r.note?' · '+esc(r.note):''}</div>
+    </div>
+    <div class="rec-right">
+      <div class="rec-amount ${r.type}">${r.type==='in'?'+':'−'}${money(r.amount)}</div>
+      <div class="rec-actions">${showReply?'<button class="reply-act" data-act="reply">回礼</button>':''}
+        <button data-act="edit">编辑</button><button class="del" data-act="del">删除</button></div>
+    </div></div>`;
+}
+function renderDetail(){
+  const q=$('qSearch').value.trim().toLowerCase(),type=$('qType').value,
+    occ=$('qOccasion').value,evId=$('qEvent').value;
+  let list=records.filter(r=>{
+    if(type!=='all'&&r.type!==type)return false;
+    if(occ!=='all'&&r.occasion!==occ)return false;
+    if(evId!=='all'&&r.eventId!==evId)return false;
+    const ev=evById(r.eventId);
+    if(q&&!((r.name+' '+r.occasion+' '+r.note+' '+r.date+' '+lunarTextOf(r.date)+
+      ' '+(ev?ev.host+' '+ev.subType+' '+evTitle(ev):'')).toLowerCase().includes(q)))return false;
+    return true;
+  });
+  list.sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||''));
+  const inc=list.filter(r=>r.type==='in').reduce((s,r)=>s+r.amount,0);
+  const out=list.filter(r=>r.type==='out').reduce((s,r)=>s+r.amount,0);
+  $('detailSummary').innerHTML=`筛选结果 <b>${list.length}</b> 笔 · 收礼 <b>${money(inc)}</b> · 送礼 <b>${money(out)}</b>`;
+  const box=$('recordList');
+  if(!list.length){
+    box.innerHTML=`<div class="empty"><div class="empty-icon">🧧</div><h3>${records.length?'没有符合条件的记录':'还没有礼金记录'}</h3>
+      <p>${records.length?'换个关键词或筛选条件试试':'先新建一场宴席，再逐笔登记宾客礼金'}</p>
+      ${records.length?'':`<button class="btn-primary" id="emptyDemo">载入示例数据体验</button>`}</div>`;
+    if($('emptyDemo'))$('emptyDemo').onclick=loadDemo;
+    return;
+  }
+  box.innerHTML=list.map(r=>recordHtml(r)).join('');
+}
+
+function renderEvents(){
+  const q=$('eSearch').value.trim().toLowerCase(),occ=$('eOccasion').value,sort=$('eSort').value;
+  let list=events.map(e=>({...e,st:evStats(e.id)})).filter(e=>{
+    if(occ!=='all'&&e.occasion!==occ)return false;
+    if(q&&!((e.host+' '+e.occasion+' '+e.subType+' '+e.date+' '+lunarTextOf(e.date)).toLowerCase().includes(q)))return false;
+    return true;
+  });
+  list.sort((a,b)=>sort==='host'?a.host.localeCompare(b.host,'zh-CN')||b.date.localeCompare(a.date):
+    sort==='dateAsc'?a.date.localeCompare(b.date):b.date.localeCompare(a.date));
+  $('eventSummary').innerHTML=`共 <b>${list.length}</b> 场宴席 · 点击「查看明细」展开该场每笔礼金`;
+  const box=$('eventList');
+  if(!list.length){
+    box.innerHTML='<div class="empty"><div class="empty-icon">🏮</div><h3>暂无宴席</h3><p>点底部「＋」新建宴席，录入举办人与场次即可开始</p></div>';return;
+  }
+  box.innerHTML=list.map(e=>`<div class="event-card" data-id="${esc(e.id)}">
+    <div class="event-head">
+      <div><div class="event-title">${esc(e.host)}<span class="tag occasion">${esc(e.occasion)}</span>
+        ${e.subType?`<span class="tag">${esc(e.subType)}</span>`:''}</div>
+        <div class="event-sub">${esc(e.date)} · ${esc(lunarTextOf(e.date))} · 共 ${e.st.list.length} 笔礼金</div></div>
+      <div class="event-summary-right">
+        <div class="e-stat"><small>收到</small><b class="in">${money(e.st.inc)}</b></div>
+        <div class="e-stat"><small>送出</small><b class="out">${money(e.st.out)}</b></div>
+      </div>
+    </div>
+    <div class="event-bar">
+      <button class="primary-mini" data-act="toggle">查看明细 ▾</button>
+      <button data-act="addToEvent">为本场记一笔</button>
+      <button data-act="editEvent">编辑宴席</button>
+      <button data-act="delEvent">删除空宴席</button>
+    </div>
+    <div class="event-body">${e.st.list.length?e.st.list.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>recordHtml(r,{showEvent:false})).join(''):
+      '<div style="padding:12px;text-align:center;color:var(--muted);font-size:13px">这场宴席还没有礼金记录</div>'}</div>
+  </div>`).join('');
+}
+
+/* 往来：按姓名/举办人查所有礼金往来 */
+let focusedName='';
+function renderFocusPerson(){
+  const box=$('personFocus');
+  if(!focusedName){box.hidden=true;box.innerHTML='';return;}
+  const items=records.filter(r=>r.name===focusedName||(evById(r.eventId)&&evById(r.eventId).host===focusedName))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  if(!items.length){box.hidden=true;return;}
+  let inc=0,out=0;items.forEach(r=>r.type==='in'?inc+=r.amount:out+=r.amount);
+  const relatedEvents=[...new Set(items.map(r=>r.eventId))].filter(Boolean);
+  const hostEvents=sortedEvents().filter(e=>e.host===focusedName);
+  const hostEvHtml=hostEvents.length?`<div class="chart-card" style="padding:12px 13px;margin-bottom:12px">
+      <h3 class="serif" style="margin-bottom:9px;font-size:14px">${esc(focusedName)} 举办的宴席<small>${hostEvents.length} 场</small></h3>
+      ${hostEvents.map(e=>{const st=evStats(e.id);return `<div class="bar-row" style="grid-template-columns:1fr auto;margin-bottom:9px">
+        <div style="min-width:0"><div style="font-weight:600;color:var(--ink)">${esc(e.occasion)}${e.subType?' · '+esc(e.subType):''}</div>
+          <div style="font-size:11px;color:var(--muted)">${esc(e.date)} · ${esc(lunarTextOf(e.date))}</div></div>
+        <div style="text-align:right;white-space:nowrap"><b style="color:var(--green);font-size:13px">${money(st.out)}</b>
+          <div style="font-size:10px;color:var(--muted)">送出 ${st.outCnt} 笔</div></div>
+      </div>`;}).join('')}
+    </div>`:'';
+  box.hidden=false;
+  box.innerHTML=`<div class="focus-head">
+      <b class="serif" style="font-size:16px">${esc(focusedName)} · 全部往来</b>
+      <button class="mini-btn" id="clearFocus">收起</button></div>
+    <div class="focus-stats">
+      <div class="focus-stat"><small>收到</small><b style="color:var(--red)">${money(inc)}</b></div>
+      <div class="focus-stat"><small>送出</small><b style="color:var(--green)">${money(out)}</b></div>
+      <div class="focus-stat"><small>净额</small><b>${signed(Math.round((inc-out)*100)/100)}</b></div>
+    </div>
+    ${hostEvHtml}
+    <div class="result-bar">涉及 ${relatedEvents.length} 场宴席 · 共 ${items.length} 笔</div>
+    <div class="list">${items.map(r=>recordHtml(r)).join('')}</div>`;
+  $('clearFocus').onclick=()=>{focusedName='';$('pLookup').value='';renderFocusPerson();};
+}
+function lookupName(){
+  const q=$('pLookup').value.trim();
+  if(!q){focusedName='';renderFocusPerson();return;}
+  const all=[...new Set([...allNames(),...allHosts()])];
+  const exact=all.find(n=>n.toLowerCase()===q.toLowerCase());
+  if(exact){focusedName=exact;renderFocusPerson();return;}
+  const hits=all.filter(n=>n.toLowerCase().includes(q.toLowerCase()));
+  if(hits.length===1){focusedName=hits[0];$('pLookup').value=hits[0];renderFocusPerson();}
+  else if(hits.length>1){toast('匹配到多人：'+hits.slice(0,4).join('、'));focusedName='';renderFocusPerson();}
+  else{toast('未找到「'+q+'」的往来记录');focusedName='';renderFocusPerson();}
+}
+$('pLookupBtn').onclick=lookupName;
+$('pLookup').addEventListener('keydown',e=>{if(e.key==='Enter')lookupName();});
+$('nameChips').addEventListener('click',e=>{if(e.target.classList.contains('chip')){focusedName=e.target.textContent;$('pLookup').value=focusedName;renderFocusPerson();}});
+function renderAllLedger(){
+  const sorted=records.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  $('allLedgerBar').innerHTML=`全部礼金往来 <b>${sorted.length}</b> 笔 · 可在上方按姓名或举办人查询`;
+  $('allLedgerList').innerHTML=sorted.length?`<div class="list">${sorted.map(r=>recordHtml(r)).join('')}</div>`:
+    '<div class="empty"><div class="empty-icon">📒</div><h3>暂无礼金往来</h3><p>登记后这里会列出所有往来明细</p></div>';
+}
+
+let statsRange='month',statsOpenEvent=null;
+function renderStats(){
+  const box=$('statsContent');
+  if(!records.length){box.innerHTML='<div class="empty"><div class="empty-icon">📊</div><h3>暂无统计数据</h3><p>登记几笔后，这里会按每次宴席统计收礼，按月/年统计回礼</p></div>';return;}
+  const inRecs=records.filter(r=>r.type==='in'),outRecs=records.filter(r=>r.type==='out');
+  const inSum=inRecs.reduce((s,r)=>s+r.amount,0),outSum=outRecs.reduce((s,r)=>s+r.amount,0);
+  // 回礼按月 / 按年统计
+  const byPeriod={};
+  outRecs.forEach(r=>{
+    const k=statsRange==='year'?r.date.slice(0,4):r.date.slice(0,7);
+    const p=byPeriod[k]||(byPeriod[k]={cnt:0,amt:0});p.cnt++;p.amt+=r.amount;
+  });
+  const periods=Object.keys(byPeriod).sort().reverse();
+  const maxCnt=Math.max(1,...periods.map(k=>byPeriod[k].cnt));
+  const periodLabel=k=>statsRange==='year'?k+'年':k.slice(0,4)+'年'+Number(k.slice(5))+'月';
+  const replyHtml=periods.length?periods.map(k=>{const p=byPeriod[k];return `<div class="stat-row">
+      <div class="stat-row-top"><b>${periodLabel(k)}</b><span class="num">${p.cnt} 笔</span></div>
+      <div class="stat-track"><div class="stat-fill" style="width:${Math.max(4,p.cnt/maxCnt*100)}%"></div></div>
+      <div class="stat-row-sub">回礼金额 ${money(p.amt)}</div></div>`;}).join(''):
+    '<div class="stat-row-sub" style="padding:8px 0">暂无回礼记录</div>';
+  // 按每次宴席统计收到礼金数与笔数
+  const evRows=sortedEvents().map(e=>{
+    const st=evStats(e.id),inList=st.list.filter(r=>r.type==='in').sort((a,b)=>b.date.localeCompare(a.date));
+    return {e,inCnt:inList.length,inSum:inList.reduce((s,r)=>s+r.amount,0),inList};
+  }).filter(x=>x.inCnt>0);
+  const orphan=inRecs.filter(r=>!r.eventId||!evById(r.eventId));
+  if(orphan.length)evRows.push({e:null,inCnt:orphan.length,inSum:orphan.reduce((s,r)=>s+r.amount,0),inList:orphan});
+  const evHtml=evRows.length?evRows.map(x=>{
+    const key=x.e?x.e.id:'__orphan__',open=statsOpenEvent===key;
+    const title=x.e?evTitle(x.e):'未分场收礼';
+    const meta=x.e?(x.e.date+' · '+lunarTextOf(x.e.date)):'无宴席信息';
+    return `<div class="ev-stat-card">
+      <div class="ev-stat-head" data-stat-event="${esc(key)}">
+        <div><div class="ev-stat-title">🏮 ${esc(title)}</div><div class="ev-stat-meta">${esc(meta)}</div></div>
+        <div class="ev-stat-right"><b>${money(x.inSum)}</b><small>${x.inCnt} 笔收礼 ${open?'▴':'▾'}</small></div>
+      </div>
+      ${open?`<div class="ev-stat-detail"><div class="list">${x.inList.map(r=>recordHtml(r,{replyBtn:false,showEvent:false})).join('')}</div></div>`:''}
+    </div>`;
+  }).join(''):'<div class="stat-row-sub" style="padding:8px 0">暂无收礼记录</div>';
+  box.innerHTML=`<div class="stat-summary">
+      <div class="stat-sum"><small>收到礼金</small><b style="color:var(--red)">${money(inSum)}</b><em>${inRecs.length} 笔 · ${new Set(inRecs.map(r=>r.name)).size} 人</em></div>
+      <div class="stat-sum"><small>回礼</small><b style="color:var(--green)">${money(outSum)}</b><em>${outRecs.length} 笔</em></div>
+    </div>
+    <div class="chart-card"><h3 class="serif">回礼统计<small>按${statsRange==='year'?'年':'月'}统计笔数与金额</small></h3>
+      <div class="range-switch"><button type="button" data-range="month" class="${statsRange==='month'?'active':''}">按月</button>
+        <button type="button" data-range="year" class="${statsRange==='year'?'active':''}">按年</button></div>
+      ${replyHtml}</div>
+    <div class="chart-card"><h3 class="serif">每次宴席收礼统计<small>收礼金额 · 笔数</small></h3>${evHtml}</div>`;
+}
+$('statsContent').onclick=e=>{
+  const rb=e.target.closest('[data-range]');
+  if(rb){statsRange=rb.dataset.range;renderStats();return;}
+  const eh=e.target.closest('[data-stat-event]');
+  if(eh){const id=eh.dataset.statEvent;statsOpenEvent=statsOpenEvent===id?null:id;renderStats();}
+};
+function renderAll(){renderSummary();renderDetail();renderEvents();renderFocusPerson();renderAllLedger();renderStats();}
+
+/* ==================== 表单与交互 ==================== */
+let editId=null,currentType='in',eventMode='new',replyTargetId=null,editEventId=null,lastEventId=null,lastFormType='in';
+const mainDP=createDatePicker($('datePickerMain'),todayStr());
+const outDP=createDatePicker($('datePickerOut'),todayStr());
+let eventDP=null;
+
+/* 场次细分：手动输入，切换事由时仅更新示例提示 */
+function subPlaceholder(occasion){
+  const list=(SUB_PRESETS[occasion]||[]).slice(0,3).join('、');
+  return '手动输入'+(list?'，如：'+list:'');
+}
+function fillOutQuickAmts(base){
+  const amts=[...new Set([base,200,300,500,600,800,1000,1200].filter(x=>x>0))].sort((a,b)=>a-b).slice(0,7);
+  $('outQuickAmts').innerHTML=amts.map(a=>`<button type="button" data-amt="${a}">${money(a)}</button>`).join('');
+}
+$('outQuickAmts').onclick=e=>{if(e.target.dataset.amt)$('fOutAmount').value=e.target.dataset.amt;};
+function setEventMode(m){
+  eventMode=m;
+  document.querySelectorAll('.em-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+  $('eventNewArea').hidden=m!=='new';
+  $('eventExistingArea').hidden=m!=='existing';
+  if(m==='existing')refreshEventPick();
+}
+function refreshEventPick(selectedId){
+  const list=sortedEvents();
+  $('fEventPick').innerHTML=list.length?list.map(e=>
+    `<option value="${esc(e.id)}">${esc(evTitle(e))}（${esc(e.date)}）</option>`).join(''):'<option value="">请先新建一场宴席</option>';
+  if(selectedId&&list.some(e=>e.id===selectedId))$('fEventPick').value=selectedId;
+  showEventPickInfo();
+}
+function showEventPickInfo(){
+  const e=evById($('fEventPick').value);
+  $('eventPickInfo').innerHTML=e?`<b>${esc(evTitle(e))}</b><br>${esc(e.date)} · ${esc(lunarTextOf(e.date))}`:
+    '暂无已登记宴席，请切到「新建一场宴席」';
+  $('editEventBtn').hidden=!(editId&&e);
+}
+document.querySelectorAll('.em-btn').forEach(b=>b.onclick=()=>setEventMode(b.dataset.mode));
+$('fEventPick').addEventListener('change',showEventPickInfo);
+
+function setType(t){
+  currentType=t;
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.toggle('active',b.dataset.type===t));
+  const out=t==='out';
+  $('inEventSection').hidden=out;
+  $('inRecordSection').hidden=out;
+  $('outSection').hidden=!out;
+  $('eventSectionLabel').textContent='本次宴席（举办人 / 场次）';
+  $('eventHint').textContent='按自家举办的每场宴席登记收到的礼金，如儿子娶亲、女儿出嫁各算一场';
+}
+$('fHost').addEventListener('input',()=>{
+  if(currentType==='out'&&eventMode==='new'&&!$('fName').value.trim())$('fName').value=$('fHost').value.trim();
+});
+function openForm(){$('formPanel').classList.add('open');$('formOverlay').classList.add('show');document.body.style.overflow='hidden';}
+function closeForm(){$('formPanel').classList.remove('open');$('formOverlay').classList.remove('show');document.body.style.overflow='';}
+function resetForm(keepType){
+  const t=(keepType==='in'||keepType==='out')?keepType:'in';
+  editId=null;replyTargetId=null;$('entryForm').reset();
+  mainDP.setSolar(todayStr());
+  outDP.setSolar(todayStr());
+  $('fOccasion').value=OCCASIONS[0];$('fSubType').value='';$('fSubType').placeholder=subPlaceholder(OCCASIONS[0]);
+  $('fOutOccasion').value=OCCASIONS[0];$('fOutSubType').value='';$('fOutSubType').placeholder=subPlaceholder(OCCASIONS[0]);
+  fillOutQuickAmts(0);
+  $('outHint').textContent='对方办几场就回几次：每笔独立填写事由、日期与金额，可随时继续添加';
+  setType(t);setEventMode('new');
+  $('formTitle').textContent=t==='out'?'登记回礼':'记一笔';
+  $('submitBtn').textContent=t==='out'?'保存回礼':'保存记录';
+  $('cancelEdit').classList.remove('show');$('editEventBtn').hidden=true;
+}
+function startEdit(id){
+  const r=records.find(x=>x.id===id);if(!r)return;
+  resetForm();editId=id;setType(r.type);
+  if(r.type==='out'){
+    const ev=evById(r.eventId);
+    replyTargetId=r.replyTo||null;
+    $('fOutName').value=r.name;
+    $('fOutOccasion').value=r.occasion;$('fOutSubType').placeholder=subPlaceholder(r.occasion);$('fOutSubType').value=ev?ev.subType:'';
+    $('fOutAmount').value=r.amount;fillOutQuickAmts(r.amount);
+    outDP.setSolar(r.date);
+    $('fOutNote').value=r.note;
+    $('outHint').textContent=replyTargetId?'回礼记录 · 可为同一人继续新增多笔回礼，不受单次限制':'编辑回礼 · 事由、日期与金额均可修改';
+    $('formTitle').textContent='编辑回礼';
+  }else{
+    $('fName').value=r.name;$('fAmount').value=r.amount;$('fNote').value=r.note;
+    if(r.eventId&&evById(r.eventId)){
+      setEventMode('existing');refreshEventPick(r.eventId);
+    }else{
+      setEventMode('new');$('fOccasion').value=r.occasion;
+      $('fSubType').placeholder=subPlaceholder(r.occasion);$('fSubType').value='';
+      $('fHost').value='未填写';
+      mainDP.setSolar(r.date);
+      $('editEventBtn').hidden=true;
+    }
+    $('formTitle').textContent='编辑记录';
+  }
+  $('submitBtn').textContent='保存修改';$('cancelEdit').classList.add('show');
+  openForm();
+}
+function openOutFormForReply(incomeId){
+  const inc=records.find(r=>r.id===incomeId&&r.type==='in');if(!inc)return;
+  resetForm();setType('out');
+  replyTargetId=inc.id;
+  $('fOutName').value=inc.name;
+  $('fOutOccasion').value=inc.occasion;$('fOutSubType').placeholder=subPlaceholder(inc.occasion);$('fOutSubType').value='';
+  $('fOutAmount').value=inc.amount;fillOutQuickAmts(inc.amount);
+  outDP.setSolar(todayStr());
+  $('fOutNote').value='回礼';
+  $('outHint').textContent='回礼给 '+inc.name+' · '+evTitle(evById(inc.eventId))+'（收礼 '+money(inc.amount)+'）。可多次新增，每笔独立填事由、日期与金额';
+  $('formTitle').textContent='登记回礼';$('submitBtn').textContent='保存回礼';
+  openForm();setTimeout(()=>$('fOutAmount').focus(),280);
+}
+$('entryForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const old=editId?records.find(x=>x.id===editId):null;
+  let data,ev;
+  if(currentType==='out'){
+    const name=$('fOutName').value.trim(),amount=Number($('fOutAmount').value);
+    if(!name){toast('请填写对方姓名 / 举办人');$('fOutName').focus();return;}
+    if(!(amount>0)){toast('金额需大于 0');$('fOutAmount').focus();return;}
+    const date=outDP.getSolar();if(!date){toast('回礼日期无效');return;}
+    const occ=$('fOutOccasion').value,sub=$('fOutSubType').value.trim();
+    ev=events.find(x=>x.host===name&&x.occasion===occ&&x.subType===sub&&x.date===date);
+    if(!ev){ev=normEvent({host:name,occasion:occ,subType:sub,date});events.push(ev);}
+    data=normRecord({id:editId||uid(),type:'out',name,amount,occasion:occ,date,
+      note:$('fOutNote').value.trim(),replyTo:replyTargetId||(old?old.replyTo:null),
+      eventId:ev.id,createdAt:old?old.createdAt:new Date().toISOString()});
+    if(editId){
+      const i=records.findIndex(x=>x.id===editId);if(i>=0)records[i]=data;
+      const oldEv=old&&evById(old.eventId);
+      if(oldEv&&oldEv.id!==ev.id&&!records.some(x=>x.eventId===oldEv.id))events=events.filter(x=>x.id!==oldEv.id);
+      toast('回礼记录已更新');
+    }else{records.push(data);toast('已登记回礼 '+money(amount)+' · '+evTitle(ev));}
+    lastEventId=ev.id;lastFormType='out';
+    saveData();resetForm('out');
+    $('fOutName').value=data.name;$('fOutOccasion').value=data.occasion;
+    $('fOutSubType').value='';$('fOutSubType').placeholder=subPlaceholder(data.occasion);
+    closeForm();renderAll();
+    return;
+  }
+  const name=$('fName').value.trim(),amount=Number($('fAmount').value);
+  if(!name){toast('请填写对方姓名');$('fName').focus();return;}
+  if(!(amount>0)){toast('金额需大于 0');$('fAmount').focus();return;}
+  if(eventMode==='existing'){
+    ev=evById($('fEventPick').value);
+    if(!ev){toast('请先选择或新建一场宴席');return;}
+  }else{
+    const host=$('fHost').value.trim(),date=mainDP.getSolar();
+    if(!host){toast('请填写举办人 / 单位');$('fHost').focus();return;}
+    if(!date){toast('宴席日期无效');return;}
+    const occ=$('fOccasion').value,sub=$('fSubType').value.trim();
+    ev=events.find(x=>x.host===host&&x.occasion===occ&&x.subType===sub&&x.date===date);
+    if(!ev){ev=normEvent({host,occasion:occ,subType:sub,date});events.push(ev);}
+  }
+  data=normRecord({id:editId||uid(),type:'in',name,amount,
+    occasion:ev.occasion,date:ev.date,dateMode:ev.dateMode,
+    note:$('fNote').value.trim(),replyTo:old?old.replyTo:null,eventId:ev.id,createdAt:old?old.createdAt:new Date().toISOString()});
+  if(editId){const i=records.findIndex(x=>x.id===editId);if(i>=0)records[i]=data;toast('记录已更新');}
+  else{records.push(data);toast('已记收到礼金 · '+evTitle(ev));}
+  lastEventId=ev.id;lastFormType='in';
+  saveData();resetForm('in');setEventMode('existing');refreshEventPick(lastEventId);
+  closeForm();renderAll();
+});
+$('cancelEdit').onclick=()=>{resetForm();closeForm();};
+document.querySelectorAll('.type-btn').forEach(b=>b.onclick=()=>{
+  setType(b.dataset.type);
+  if(!editId){
+    $('formTitle').textContent=b.dataset.type==='out'?'登记回礼':'记一笔';
+    $('submitBtn').textContent=b.dataset.type==='out'?'保存回礼':'保存记录';
+    if(b.dataset.type==='out')$('outHint').textContent='对方办几场就回几次：每笔独立填写事由、日期与金额，可随时继续添加';
+  }
+});
+$('fabBtn').onclick=()=>{
+  resetForm(lastFormType);
+  if(lastFormType==='in'&&lastEventId&&evById(lastEventId)){setEventMode('existing');refreshEventPick(lastEventId);}
+  openForm();setTimeout(()=>$(lastFormType==='out'?'fOutName':'fName').focus(),280);
+};
+$('closeForm').onclick=closeForm;$('formOverlay').onclick=closeForm;
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');$('tab-'+t.dataset.tab).classList.add('active');
+  window.scrollTo(0,0);
+});
+['qSearch','qType','qOccasion','qEvent'].forEach(id=>$(id).addEventListener('input',renderDetail));
+['eSearch','eOccasion','eSort'].forEach(id=>$(id).addEventListener('input',renderEvents));
+
+function handleRecordAction(e){
+  const evEl=e.target.closest('.rec-event');
+  if(evEl&&evEl.dataset.event){
+    const id=evEl.dataset.event;
+    $('qEvent').value=id;
+    document.querySelector('.tab[data-tab="detail"]').click();
+    renderDetail();window.scrollTo(0,0);toast('已筛选该场宴席');return;
+  }
+  const row=e.target.closest('.record');if(!row)return;
+  const act=e.target.dataset.act,id=row.dataset.id;
+  if(act==='edit')startEdit(id);
+  else if(act==='reply')openOutFormForReply(id);
+  else if(act==='del'){
+    const r=records.find(x=>x.id===id);
+    if(confirm(`确定删除「${r?r.name:''}」的这笔礼金记录吗？`)){
+      records=records.filter(x=>x.id!==id);saveData();if(editId===id)resetForm();renderAll();toast('已删除');
+    }
+  }
+}
+['recordList','personFocus','eventList','allLedgerList','statsContent'].forEach(id=>$(id).addEventListener('click',handleRecordAction));
+$('eventList').addEventListener('click',e=>{
+  const card=e.target.closest('.event-card');if(!card)return;
+  const id=card.dataset.id,act=e.target.dataset.act;
+  if(act==='toggle')card.classList.toggle('open');
+  else if(act==='addToEvent'){
+    resetForm();setEventMode('existing');refreshEventPick(id);openForm();
+    setTimeout(()=>$('fName').focus(),280);
+  }else if(act==='editEvent')openEventModal(id);
+  else if(act==='delEvent'){
+    const st=evStats(id);
+    if(st.list.length){toast('该场宴席下还有 '+st.list.length+' 笔礼金，不能删除');return;}
+    if(confirm('确定删除这场空宴席吗？')){
+      events=events.filter(x=>x.id!==id);saveData();renderAll();toast('已删除宴席');
+    }
+  }
+});
+
+/* ==================== 编辑宴席弹窗 ==================== */
+function openEventModal(id){
+  const ev=evById(id);if(!ev)return;
+  editEventId=id;
+  $('evOccasion').value=ev.occasion;$('evHost').value=ev.host;
+  $('evSubType').placeholder=subPlaceholder(ev.occasion);$('evSubType').value=ev.subType||'';
+  if(!eventDP)eventDP=createDatePicker($('datePickerEvent'),ev.date);
+  else eventDP.setSolar(ev.date);
+  $('eventModal').classList.add('show');
+}
+function closeEventModal(){$('eventModal').classList.remove('show');}
+$('closeEventModal').onclick=closeEventModal;
+$('eventModal').onclick=e=>{if(e.target===$('eventModal'))closeEventModal();};
+$('evOccasion').addEventListener('change',()=>{$('evSubType').placeholder=subPlaceholder($('evOccasion').value);});
+$('eventForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const host=$('evHost').value.trim();if(!host){toast('请填写举办人');return;}
+  const ev=evById(editEventId);if(!ev)return;
+  const date=eventDP.getSolar();if(!date)return;
+  ev.host=host;ev.occasion=$('evOccasion').value;ev.subType=$('evSubType').value.trim();
+  ev.date=date;ev.dateMode='solar';
+  records.forEach(r=>{if(r.eventId===ev.id){r.occasion=ev.occasion;r.date=ev.date;r.dateMode=ev.dateMode;}});
+  saveData();closeEventModal();renderAll();refreshEventPick();toast('宴席信息已更新');
+});
+
+/* ==================== 数据管理 ==================== */
+function openDataModal(){$('confirmZone').innerHTML='';$('dataModal').classList.add('show');}
+function closeDataModal(){$('dataModal').classList.remove('show');}
+$('dataBtn').onclick=openDataModal;$('closeDataModal').onclick=closeDataModal;
+$('dataModal').onclick=e=>{if(e.target===$('dataModal'))closeDataModal();};
+function download(name,text,type){
+  const blob=new Blob([text],{type}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const ownerTag=()=>(currentUser&&currentUser.username)||'访客';
+$('exportJson').onclick=()=>{
+  const tag=ownerTag();
+  download(`礼金簿备份_${tag}_${todayStr()}.json`,
+    JSON.stringify({app:'礼金簿',version:3,owner:tag,exportedAt:new Date().toISOString(),events,records},null,2),
+    'application/json;charset=utf-8');
+  toast('JSON 备份已导出');
+};
+$('exportCsv').onclick=()=>{
+  const tag=ownerTag(),head=['类型','对方姓名','举办人/单位','事由','场次细分','金额','公历日期','农历日期','回礼记录','备注'];
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=records.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>{
+    const ev=evById(r.eventId),orig=r.replyTo?records.find(x=>x.id===r.replyTo):null;
+    let rep='';if(r.type==='in'){const ri=replyInfo(r.id);rep=ri.total>0?'已回 '+money(ri.total):'';}
+    else if(orig)rep='回礼给 '+orig.name;
+    return [r.type==='in'?'收礼':'送礼',r.name,ev?ev.host:'',r.occasion,ev?ev.subType:'',
+      r.amount,r.date,lunarTextOf(r.date),rep,r.note].map(q).join(',');
+  });
+  download(`礼金簿明细_${tag}_${todayStr()}.csv`,'\ufeff'+[head.map(q).join(','),...rows].join('\r\n'),'text/csv;charset=utf-8');
+  toast('CSV 表格已导出');
+};
+$('importJson').onclick=()=>$('importFile').click();
+$('importFile').addEventListener('change',e=>{
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const parsed=JSON.parse(reader.result),arr=Array.isArray(parsed)?parsed:parsed.records;
+      if(!Array.isArray(arr))throw new Error('bad');
+      const evIds=new Set(events.map(x=>x.id));let addedEv=0;
+      (Array.isArray(parsed.events)?parsed.events:[]).forEach(raw=>{
+        const ev=normEvent(raw);if(!evIds.has(ev.id)){evIds.add(ev.id);events.push(ev);addedEv++;}
+      });
+      const ids=new Set(records.map(r=>r.id));let added=0;
+      arr.forEach(raw=>{const r=normRecord(raw);if(!r.name||r.amount<=0)return;
+        if(!ids.has(r.id)){ids.add(r.id);records.push(r);added++;}});
+      migrateLegacy();saveData();renderAll();closeDataModal();
+      toast(`成功导入 ${added} 笔礼金${addedEv?'、'+addedEv+' 场宴席':''}`);
+    }catch(err){toast('导入失败：文件格式不正确');}
+    e.target.value='';
+  };
+  reader.readAsText(file,'utf-8');
+});
+function loadDemo(){
+  const demos=[
+    {host:'张三',occasion:'婚嫁',subType:'儿子娶亲',date:'2026-11-08',items:[
+      ['in','李芳',600,'婚礼现场'],['in','王建国',1000,'舅舅到场'],['in','陈小雨',300,'大学同学']]},
+    {host:'张三',occasion:'婚嫁',subType:'女儿出嫁',date:'2026-09-20',items:[
+      ['in','赵阿姨',200,'邻里喜事'],['in','刘伟',500,'部门同事']]},
+    {host:'李四',occasion:'婚嫁',subType:'儿子娶亲',date:'2026-10-01',items:[
+      ['in','张明',800,'老同学'],['in','周杰',888,'同日喜事']]},
+    {host:'王建国',occasion:'丧事',subType:'母亲',date:'2026-06-15',items:[
+      ['in','张明',500,'表弟家白事'],['in','李芳',300,'慰问']]},
+    {host:'陈小雨',occasion:'满月宴',subType:'女儿满月',date:'2026-08-12',items:[
+      ['in','赵阿姨',200,'满月酒'],['in','周杰',600,'满月礼']]},
+    {host:'李芳',occasion:'房屋搬迁',subType:'乔迁新居',date:'2026-12-18',items:[
+      ['out','李芳',600,'回礼 · 乔迁']]},
+    {host:'李芳',occasion:'婚嫁',subType:'女儿出嫁',date:'2026-10-02',items:[
+      ['out','李芳',800,'回礼']]}
+  ];
+  const existing=new Set(records.map(r=>r.id));
+  demos.forEach(d=>{
+    let ev=events.find(x=>x.host===d.host&&x.occasion===d.occasion&&x.subType===d.subType&&x.date===d.date);
+    if(!ev){ev=normEvent({host:d.host,occasion:d.occasion,subType:d.subType,date:d.date,dateMode:'solar'});events.push(ev);}
+    d.items.forEach(it=>{
+      const r=normRecord({id:uid(),type:it[0],name:it[1],amount:it[2],occasion:d.occasion,
+        date:d.date,dateMode:'solar',note:it[3],eventId:ev.id,replyTo:null});
+      if(!existing.has(r.id))records.push(r);
+    });
+  });
+  saveData();renderAll();closeDataModal();closeForm();toast('已载入示例数据（含李芳 2 次独立送出礼金）');
+}
+$('loadDemo').onclick=()=>{
+  $('confirmZone').innerHTML='<div class="confirm-box">示例数据将追加到当前账号，确定继续吗？<div class="row"><button class="no" id="demoNo">取消</button><button class="yes" id="demoYes">确定载入</button></div></div>';
+  $('demoNo').onclick=()=>$('confirmZone').innerHTML='';$('demoYes').onclick=loadDemo;
+};
+$('clearAll').onclick=()=>{
+  $('confirmZone').innerHTML='<div class="confirm-box"><b>⚠️ 清空后当前账号所有宴席与记录不可恢复</b>，建议先导出备份。确定清空吗？<div class="row"><button class="no" id="clearNo">取消</button><button class="yes" id="clearYes">确认清空</button></div></div>';
+  $('clearNo').onclick=()=>$('confirmZone').innerHTML='';
+  $('clearYes').onclick=()=>{records=[];events=[];lastEventId=null;resetForm();saveData();renderAll();closeDataModal();toast('已清空全部记录');};
+};
+
+/* ==================== 初始化 ==================== */
+function initSelects(){
+  $('fOccasion').innerHTML=OCCASIONS.map(o=>`<option value="${o}">${o}</option>`).join('');
+  $('fOutOccasion').innerHTML=OCCASIONS.map(o=>`<option value="${o}">${o}</option>`).join('');
+  $('evOccasion').innerHTML=OCCASIONS.map(o=>`<option value="${o}">${o}</option>`).join('');
+  $('fOccasion').addEventListener('change',()=>{$('fSubType').placeholder=subPlaceholder($('fOccasion').value);});
+  $('fOutOccasion').addEventListener('change',()=>{$('fOutSubType').placeholder=subPlaceholder($('fOutOccasion').value);});
+  $('qOccasion').innerHTML='<option value="all">全部事由</option>'+OCCASIONS.map(o=>`<option value="${o}">${o}</option>`).join('');
+  $('eOccasion').innerHTML='<option value="all">全部事由</option>'+OCCASIONS.map(o=>`<option value="${o}">${o}</option>`).join('');
+}
+$('tabbar').hidden=true;
+initSelects();setAuthMode('login');
+try{
+  const sess=JSON.parse(Store.get(SESSION_KEY)||'null');
+  if(sess&&sess.id){enterApp(sess);}else{setAuthMode('login');}
+}catch(e){setAuthMode('login');}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+})();
+</script>
+</body>
+</html>
