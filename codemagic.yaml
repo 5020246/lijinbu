@@ -18,7 +18,9 @@ workflows:
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
           sed -i '' "s/platform :ios, '14.0'/platform :ios, '15.0'/" ios/App/Podfile
       - name: 同步 Capacitor Web 资源到 iOS 工程
-        script: npx cap sync ios
+        script: |
+          npx cap sync ios
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/Pods/Pods.xcodeproj/project.pbxproj
       - name: 应用自己上传的证书与描述文件
         script: xcode-project use-profiles
       - name: 编译并签名 IPA
@@ -50,7 +52,9 @@ workflows:
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
           sed -i '' "s/platform :ios, '14.0'/platform :ios, '15.0'/" ios/App/Podfile
       - name: 同步 Capacitor Web 资源到 iOS 工程
-        script: npx cap sync ios
+        script: |
+          npx cap sync ios
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/Pods/Pods.xcodeproj/project.pbxproj
       - name: 免签名编译验证
         script: |
           cd ios/App
