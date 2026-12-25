@@ -13,7 +13,7 @@ workflows:
       node: 22
       java: 21
       ios_signing:
-        distribution_type: ad_hoc   # 若改用 TestFlight / 上架，改为 app_store 并上传 App Store 描述文件
+        distribution_type: app_store   # 若改用 TestFlight / 上架，改为 app_store 并上传 App Store 描述文件
         bundle_identifier: com.lijinbu.app
     scripts:
       - name: 安装前端依赖
