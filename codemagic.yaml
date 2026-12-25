@@ -34,7 +34,7 @@ workflows:
     publishing:
       email:
         recipients:
-          - $CM_BUILD_EMAIL
+          - 5020246@qq.com
 
   ios-verify:
     name: 礼金簿 iOS 编译验证（无需证书）
