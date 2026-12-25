@@ -1,9 +1,4 @@
 # Codemagic 云端构建 iOS App（礼金簿）· 自己签名模式
-# 签名材料由你自己在 Codemagic 网页端上传（Code signing identities），不写入本文件：
-#   1) Apple Distribution 证书 (.p12，含私钥)
-#   2) Ad Hoc 描述文件 (.mobileprovision，Bundle ID = com.lijinbu.app)
-# 不要把 .p12 / .mobileprovision / 密码提交到 Git 仓库。
-# Xcode 不写死版本，使用构建机默认最新版（Apple 要求 Xcode 26+ 才能上传 App Store Connect）。
 workflows:
   ios-release:
     name: 礼金簿 iOS 自己签名 IPA（Ad Hoc）
@@ -13,11 +8,15 @@ workflows:
       node: 22
       java: 21
       ios_signing:
-        distribution_type: app_store   # 若改用 TestFlight / 上架，改为 app_store 并上传 App Store 描述文件
+        distribution_type: app_store
         bundle_identifier: com.lijinbu.app
     scripts:
       - name: 安装前端依赖
         script: npm ci
+      - name: 修正最低系统版本为 iOS 15（适配 Xcode 27）
+        script: |
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
+          sed -i '' "s/platform :ios, '14.0'/platform :ios, '15.0'/" ios/App/Podfile
       - name: 同步 Capacitor Web 资源到 iOS 工程
         script: npx cap sync ios
       - name: 应用自己上传的证书与描述文件
@@ -46,6 +45,10 @@ workflows:
     scripts:
       - name: 安装前端依赖
         script: npm ci
+      - name: 修正最低系统版本为 iOS 15（适配 Xcode 27）
+        script: |
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
+          sed -i '' "s/platform :ios, '14.0'/platform :ios, '15.0'/" ios/App/Podfile
       - name: 同步 Capacitor Web 资源到 iOS 工程
         script: npx cap sync ios
       - name: 免签名编译验证
